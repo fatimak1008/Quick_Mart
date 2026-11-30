@@ -1,0 +1,26 @@
+# ---------- Secrets (each member keeps their own) ----------
+.env
+!.env.example
+
+# ---------- Personal study notes (local only) ----------
+docs/
+
+# ---------- Python / Django ----------
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/media/
+backend/staticfiles/
+
+# ---------- Node / React ----------
+node_modules/
+dist/
+
+# ---------- Editors / OS ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
