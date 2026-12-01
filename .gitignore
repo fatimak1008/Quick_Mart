@@ -5,6 +5,9 @@
 # ---------- Personal study notes (local only) ----------
 docs/
 
+# ---------- Design files (use the Figma link in README) ----------
+*.fig
+
 # ---------- Python / Django ----------
 venv/
 .venv/

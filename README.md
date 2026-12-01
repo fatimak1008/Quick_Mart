@@ -10,7 +10,7 @@ React screens, and frontend ↔ backend integration.
 | Backend  | Python 3.13, Django 6.1, Django REST Framework    |
 | Auth     | JWT (djangorestframework-simplejwt)               |
 | Frontend | React 19 (Vite), React Router, Axios              |
-| Design   | Figma – `QuickMart – Quick Commerce Website.fig`  |
+| Design   | Figma – QuickMart – Quick Commerce Website (link in section 6) |
 
 ---
 
@@ -69,7 +69,6 @@ Quick_Mart/
 │           └── ... (17 folders)
 ├── docs/
 │   └── DEVELOPMENT_NOTES.md        every command + concepts (study / viva)
-├── QuickMart – Quick Commerce Website.fig   Figma design file
 └── README.md
 ```
 
@@ -157,8 +156,8 @@ npm run dev                              # http://localhost:5173
 
 ## 6. Figma Design
 
-The design file `QuickMart – Quick Commerce Website.fig` is in the project root
-(open it with figma.com → *Import*). Theme: **Fresh Emerald**.
+Design link: [QuickMart – Quick Commerce Website (Figma)](https://www.figma.com/design/BzlPk2RZc3gfREfdYNZBGj/QuickMart-%E2%80%93-Quick-Commerce-Website?node-id=0-1&m=dev)  
+(Design files like `.fig` are **not** kept in this repo. Use the link above.) Theme: **Fresh Emerald**.
 
 | Token | Value | Used for |
 |---|---|---|
