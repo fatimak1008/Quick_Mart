@@ -1,25 +1,25 @@
-import { FREE_DELIVERY_ABOVE } from '../cartConstants'
-import { formatPrice } from '../cartUtils'
+import { formatPrice } from '../utils/format'
 import { ArrowIcon } from './CartIcons'
 
-// One line of the bill:  "Delivery fee ........ ₹15"
-function SummaryRow({ label, value }) {
+function SummaryRow({ label, value, highlight }) {
   return (
-    <div className="cart-summary__row">
+    <div className={`cart-summary__row${highlight ? ' cart-summary__row--highlight' : ''}`}>
       <span>{label}</span>
       <span>{value}</span>
     </div>
   )
 }
 
-// The "Bill details" box on the right side of the cart page
+// "Bill details" box (Figma frame 03, right side).
+// Every number is shown exactly as the cart API sends it.
 function CartSummary({ cart, disabled, onCheckout }) {
-  const amountForFreeDelivery = FREE_DELIVERY_ABOVE - Number(cart.subtotal)
   const deliveryFee = Number(cart.delivery_fee)
   const discount = Number(cart.discount)
+  const freeDeliveryAbove = Number(cart.free_delivery_above)
+  const amountForFreeDelivery = freeDeliveryAbove ? freeDeliveryAbove - Number(cart.subtotal) : 0
 
   return (
-    <aside className="cart-summary">
+    <aside className="cart-panel cart-summary" aria-label="Bill details">
       <h2 className="cart-summary__title">Bill details</h2>
 
       <SummaryRow label="Item subtotal" value={formatPrice(cart.subtotal)} />
@@ -29,8 +29,9 @@ function CartSummary({ cart, disabled, onCheckout }) {
       />
       <SummaryRow label="Handling fee" value={formatPrice(cart.handling_fee)} />
       <SummaryRow
-        label="Discount"
+        label={cart.coupon_code ? `Discount (${cart.coupon_code})` : 'Discount'}
         value={discount > 0 ? `− ${formatPrice(discount)}` : formatPrice(0)}
+        highlight={discount > 0}
       />
 
       {amountForFreeDelivery > 0 && (
@@ -44,12 +45,7 @@ function CartSummary({ cart, disabled, onCheckout }) {
         <span>{formatPrice(cart.total)}</span>
       </div>
 
-      <button
-        type="button"
-        className="cart-btn cart-btn--primary"
-        onClick={onCheckout}
-        disabled={disabled}
-      >
+      <button type="button" className="cart-btn cart-btn--primary" onClick={onCheckout} disabled={disabled}>
         <ArrowIcon />
         Proceed to payment
       </button>

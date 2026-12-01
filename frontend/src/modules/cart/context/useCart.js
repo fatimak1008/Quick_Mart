@@ -1,8 +1,7 @@
 import { useContext } from 'react'
 import CartContext from './CartContext'
 
-// Custom hook. Use it in any component:
-//   const { cart, addToCart } = useCart()
+// const { cart, addToCart, ... } = useCart()
 export default function useCart() {
   const context = useContext(CartContext)
   if (!context) {

@@ -1,95 +1,118 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import '../cart.css'
-import { pluralize } from '../cartUtils'
-import useCart from '../useCart'
+import { CART_ROUTES } from '../config/cartConfig'
+import useCart from '../context/useCart'
+import { pluralize } from '../utils/format'
 import { PlusIcon } from '../components/CartIcons'
 import CartItemRow from '../components/CartItemRow'
 import CartSummary from '../components/CartSummary'
+import CouponBox from '../components/CouponBox'
+import DeliveryAddress from '../components/DeliveryAddress'
+import DeliveryEta from '../components/DeliveryEta'
 import EmptyCart from '../components/EmptyCart'
 import RemoveItemModal from '../components/RemoveItemModal'
 
-// The full cart page at /cart  (Figma screen "03 • Cart and checkout")
+function ErrorBanner({ message, needsLogin, onClose }) {
+  return (
+    <div className="cart-error" role="alert">
+      <span>
+        {message}
+        {needsLogin && (
+          <>
+            {' '}
+            <Link to={CART_ROUTES.login}>Sign in</Link>
+          </>
+        )}
+      </span>
+      {onClose && (
+        <button type="button" className="cart-error__close" onClick={onClose} aria-label="Close message">
+          ×
+        </button>
+      )}
+    </div>
+  )
+}
+
+// Cart page at /cart (Figma frame "03 • Cart and checkout").
+// Rendered inside the website layout (header/footer come from the app).
 function CartPage() {
-  const { cart, loading, busy, error, clearError, updateQuantity, removeFromCart } = useCart()
-  const [itemToRemove, setItemToRemove] = useState(null) // item shown in the pop-up (null = closed)
+  const { cart, loading, busy, error, needsLogin, clearError, updateQuantity, removeFromCart } = useCart()
+  const [itemToRemove, setItemToRemove] = useState(null)
   const navigate = useNavigate()
 
   async function handleConfirmRemove() {
     const success = await removeFromCart(itemToRemove.id)
-    if (success) setItemToRemove(null) // close the pop-up only if removing worked
+    if (success) setItemToRemove(null)
   }
 
-  // 1) Still loading the first time
+  let content
   if (loading) {
-    return (
-      <main className="cart-page">
-        <p className="cart-status">Loading your cart...</p>
-      </main>
-    )
-  }
-
-  // 2) Loading failed (for example: server is off, or user is not logged in)
-  if (!cart) {
-    return (
-      <main className="cart-page">
-        <p className="cart-error" role="alert">{error || 'Could not load your cart.'}</p>
-      </main>
-    )
-  }
-
-  // 3) Cart is empty
-  if (cart.items.length === 0) {
-    return (
-      <main className="cart-page">
-        <EmptyCart />
-      </main>
-    )
-  }
-
-  // 4) Cart has items
-  return (
-    <main className="cart-page">
-      <h1 className="cart-page__title">Your cart</h1>
-      <p className="cart-page__subtitle">
-        {pluralize(cart.total_products, 'product')} · {pluralize(cart.total_items, 'item')}
+    content = (
+      <p className="cart-status" role="status">
+        Loading your cart...
       </p>
-
-      {error && (
-        <div className="cart-error" role="alert">
-          <span>{error}</span>
-          <button type="button" className="cart-error__close" onClick={clearError} aria-label="Close message">
-            ×
-          </button>
-        </div>
-      )}
-
-      <div className="cart-layout">
-        <section className="cart-items">
-          <div className="cart-items__heading">
-            <h2>Shopping bag</h2>
-            <Link to="/" className="cart-btn cart-btn--soft">
-              <PlusIcon />
-              Add items
-            </Link>
+    )
+  } else if (!cart) {
+    content = <ErrorBanner message={error || 'Could not load your cart.'} needsLogin={needsLogin} />
+  } else if (cart.items.length === 0) {
+    content = (
+      <>
+        {error && <ErrorBanner message={error} needsLogin={needsLogin} onClose={clearError} />}
+        <EmptyCart />
+      </>
+    )
+  } else {
+    content = (
+      <>
+        <div className="cart-page__header">
+          <div>
+            <h1 className="cart-page__title">Your cart</h1>
+            <p className="cart-page__subtitle">
+              {pluralize(cart.total_products, 'product')} · {pluralize(cart.total_items, 'item')}
+            </p>
           </div>
+        </div>
 
-          {cart.items.map((item) => (
-            <CartItemRow
-              key={item.id}
-              item={item}
-              disabled={busy}
-              onChangeQuantity={updateQuantity}
-              onRemoveClick={setItemToRemove}
-            />
-          ))}
+        {error && <ErrorBanner message={error} needsLogin={needsLogin} onClose={clearError} />}
 
-          {/* "Delivery address" (Checkout / Profile module) and "Apply coupon"
-              (Offers module) sections from Figma are added here by those owners. */}
-        </section>
+        <div className="cart-layout">
+          <section className="cart-panel cart-items" aria-labelledby="cart-bag-title">
+            <div className="cart-items__heading">
+              <h2 id="cart-bag-title">Shopping bag</h2>
+              <Link to={CART_ROUTES.products} className="cart-btn cart-btn--soft">
+                <PlusIcon />
+                Add items
+              </Link>
+            </div>
 
-        <CartSummary cart={cart} disabled={busy} onCheckout={() => navigate('/checkout')} />
-      </div>
+            <div className="cart-items__list">
+              {cart.items.map((item) => (
+                <CartItemRow
+                  key={item.id}
+                  item={item}
+                  disabled={busy}
+                  onChangeQuantity={updateQuantity}
+                  onRemoveClick={setItemToRemove}
+                />
+              ))}
+            </div>
+
+            <DeliveryAddress />
+            <CouponBox />
+          </section>
+
+          <CartSummary cart={cart} disabled={busy} onCheckout={() => navigate(CART_ROUTES.checkout)} />
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <div className="cart-screen">
+      <main className="cart-page">
+        <DeliveryEta />
+        {content}
+      </main>
 
       {itemToRemove && (
         <RemoveItemModal
@@ -99,7 +122,7 @@ function CartPage() {
           onConfirm={handleConfirmRemove}
         />
       )}
-    </main>
+    </div>
   )
 }
 
